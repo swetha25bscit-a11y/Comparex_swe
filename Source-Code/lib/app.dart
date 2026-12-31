@@ -23,12 +23,13 @@ class _RainWaterAppState extends State<RainWaterApp> {
   Widget build(BuildContext context) {
     final destinations = <Widget>[
       HomeScreen(
-        onCompareTap: () => setState(() => _selectedIndex = 1),
-        onHistoryTap: () => setState(() => _selectedIndex = 2),
+        onCompareTap: () => setState(() => _selectedIndex = 2),
+        onHistoryTap: () => setState(() => _selectedIndex = 3),
       ),
+      const GuideScreen(),
       const CalculatorScreen(),
       const HistoryScreen(),
-      const GuideScreen(),
+      const _ProfilePlaceholder(),
     ];
 
     return MaterialApp(
@@ -47,12 +48,47 @@ class _RainWaterAppState extends State<RainWaterApp> {
           selectedIndex: _selectedIndex,
           onDestinationSelected: (index) => setState(() => _selectedIndex = index),
           destinations: const [
-            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
-            NavigationDestination(icon: Icon(Icons.calculate_outlined), selectedIcon: Icon(Icons.calculate), label: 'Calculate'),
-            NavigationDestination(icon: Icon(Icons.history_outlined), selectedIcon: Icon(Icons.history), label: 'History'),
-            NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'Guide'),
+            NavigationDestination(
+              icon: Icon(Icons.home_outlined),
+              selectedIcon: Icon(Icons.home_rounded),
+              label: 'Home',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.grid_view_outlined),
+              selectedIcon: Icon(Icons.grid_view_rounded),
+              label: 'Schemes',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.compare_arrows_outlined),
+              selectedIcon: Icon(Icons.compare_arrows_rounded),
+              label: 'Compare',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.bookmark_outline_rounded),
+              selectedIcon: Icon(Icons.bookmark_rounded),
+              label: 'Saved',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.person_outline_rounded),
+              selectedIcon: Icon(Icons.person_rounded),
+              label: 'Profile',
+            ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _ProfilePlaceholder extends StatelessWidget {
+  const _ProfilePlaceholder();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Profile')),
+      body: const Center(
+        child: Text('CompareX Profile'),
       ),
     );
   }
