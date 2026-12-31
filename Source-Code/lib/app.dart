@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'screens/calculator_screen.dart';
-import 'screens/dashboard_screen.dart';
 import 'screens/guide_screen.dart';
 import 'screens/history_screen.dart';
+import 'screens/home_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'theme/app_theme.dart';
 
@@ -22,7 +22,10 @@ class _RainWaterAppState extends State<RainWaterApp> {
   @override
   Widget build(BuildContext context) {
     final destinations = <Widget>[
-      DashboardScreen(onCalculate: () => setState(() => _selectedIndex = 1)),
+      HomeScreen(
+        onCompareTap: () => setState(() => _selectedIndex = 1),
+        onHistoryTap: () => setState(() => _selectedIndex = 2),
+      ),
       const CalculatorScreen(),
       const HistoryScreen(),
       const GuideScreen(),
