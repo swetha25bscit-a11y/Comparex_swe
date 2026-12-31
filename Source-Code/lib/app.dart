@@ -4,6 +4,7 @@ import 'screens/calculator_screen.dart';
 import 'screens/guide_screen.dart';
 import 'screens/history_screen.dart';
 import 'screens/home_screen.dart';
+import 'screens/profile_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'theme/app_theme.dart';
 
@@ -29,7 +30,7 @@ class _RainWaterAppState extends State<RainWaterApp> {
       const GuideScreen(),
       const CalculatorScreen(),
       const HistoryScreen(),
-      const _ProfilePlaceholder(),
+      const ProfileScreen(),
     ];
 
     return MaterialApp(
@@ -75,20 +76,6 @@ class _RainWaterAppState extends State<RainWaterApp> {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _ProfilePlaceholder extends StatelessWidget {
-  const _ProfilePlaceholder();
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Profile')),
-      body: const Center(
-        child: Text('CompareX Profile'),
       ),
     );
   }
