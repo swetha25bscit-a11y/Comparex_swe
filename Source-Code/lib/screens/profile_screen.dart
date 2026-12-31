@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 
-/// User profile screen with name, age, gender, occupation, annual income,
-/// state, and district fields.
+/// Personal info form with input fields, dropdowns, and clear validation
+/// error messages for scheme comparison.
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
@@ -15,12 +15,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _ageController = TextEditingController();
-  final _occupationController = TextEditingController();
   final _incomeController = TextEditingController();
-  final _stateController = TextEditingController();
   final _districtController = TextEditingController();
 
-  String _selectedGender = 'Prefer not to say';
+  String? _selectedGender;
+  String? _selectedOccupation;
+  String? _selectedState;
+  bool _hasValidationError = false;
 
   static const List<String> _genders = [
     'Female',
@@ -29,21 +30,47 @@ class _ProfileScreenState extends State<ProfileScreen> {
     'Prefer not to say',
   ];
 
+  static const List<String> _occupations = [
+    'Student',
+    'Salaried',
+    'Self-Employed',
+    'Farmer',
+    'Business Owner',
+    'Unemployed',
+    'Retired',
+  ];
+
+  static const List<String> _states = [
+    'Andhra Pradesh',
+    'Delhi',
+    'Gujarat',
+    'Karnataka',
+    'Kerala',
+    'Maharashtra',
+    'Tamil Nadu',
+    'Telangana',
+    'Uttar Pradesh',
+    'West Bengal',
+  ];
+
   @override
   void dispose() {
     _nameController.dispose();
     _ageController.dispose();
-    _occupationController.dispose();
     _incomeController.dispose();
-    _stateController.dispose();
     _districtController.dispose();
     super.dispose();
   }
 
   void _saveProfile() {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    final isValid = _formKey.currentState?.validate() ?? false;
+    setState(() => _hasValidationError = !isValid);
+    if (!isValid) return;
+
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Profile saved')),
+      const SnackBar(
+        content: Text('Personal info saved for scheme comparison'),
+      ),
     );
   }
 
@@ -52,10 +79,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Profile')),
+      appBar: AppBar(title: const Text('Personal Info')),
       body: SafeArea(
         child: Form(
           key: _formKey,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
             children: [
@@ -84,10 +112,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Personal Details', style: textTheme.titleMedium),
+                            Text(
+                              'Personal Info Form',
+                              style: textTheme.titleMedium,
+                            ),
                             const SizedBox(height: 2),
                             Text(
-                              'Used to tailor eligible schemes for you',
+                              'Complete all fields to compare eligible schemes',
                               style: textTheme.bodyMedium,
                             ),
                           ],
@@ -97,20 +128,57 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ),
               ),
+              if (_hasValidationError) ...[
+                const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFDECEC),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: const Color(0xFFD93025)),
+                  ),
+                  child: const Row(
+                    children: [
+                      Icon(
+                        Icons.error_outline_rounded,
+                        color: Color(0xFFD93025),
+                      ),
+                      SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'Please fix the highlighted errors before continuing.',
+                          style: TextStyle(
+                            color: Color(0xFFB3261E),
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               const SizedBox(height: 18),
 
               TextFormField(
                 controller: _nameController,
                 decoration: const InputDecoration(
-                  labelText: 'Name',
+                  labelText: 'Full Name',
+                  hintText: 'e.g. Swetha Kumar',
                   prefixIcon: Icon(Icons.badge_outlined),
                 ),
-                validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? 'Enter your name' : null,
+                validator: (v) {
+                  final value = v?.trim() ?? '';
+                  if (value.isEmpty) return 'Full name is required';
+                  if (value.length < 2) {
+                    return 'Name must be at least 2 characters';
+                  }
+                  return null;
+                },
               ),
               const SizedBox(height: 14),
 
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
                     child: TextFormField(
@@ -118,10 +186,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       keyboardType: TextInputType.number,
                       decoration: const InputDecoration(
                         labelText: 'Age',
+                        hintText: 'e.g. 24',
                         prefixIcon: Icon(Icons.cake_outlined),
                       ),
-                      validator: (v) =>
-                          (v == null || v.trim().isEmpty) ? 'Enter age' : null,
+                      validator: (v) {
+                        final value = v?.trim() ?? '';
+                        if (value.isEmpty) return 'Age is required';
+                        final age = int.tryParse(value);
+                        if (age == null || age < 1 || age > 120) {
+                          return 'Enter a valid age (1–120)';
+                        }
+                        return null;
+                      },
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -131,6 +207,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       decoration: const InputDecoration(
                         labelText: 'Gender',
                       ),
+                      hint: const Text('Select'),
                       items: _genders
                           .map(
                             (g) => DropdownMenuItem(
@@ -139,23 +216,35 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ),
                           )
                           .toList(),
-                      onChanged: (value) {
-                        if (value != null) {
-                          setState(() => _selectedGender = value);
-                        }
-                      },
+                      onChanged: (value) =>
+                          setState(() => _selectedGender = value),
+                      validator: (v) =>
+                          v == null ? 'Please select gender' : null,
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 14),
 
-              TextFormField(
-                controller: _occupationController,
+              DropdownButtonFormField<String>(
+                initialValue: _selectedOccupation,
                 decoration: const InputDecoration(
                   labelText: 'Occupation',
                   prefixIcon: Icon(Icons.work_outline_rounded),
                 ),
+                hint: const Text('Select occupation'),
+                items: _occupations
+                    .map(
+                      (o) => DropdownMenuItem(
+                        value: o,
+                        child: Text(o),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (value) =>
+                    setState(() => _selectedOccupation = value),
+                validator: (v) =>
+                    v == null ? 'Please select an occupation' : null,
               ),
               const SizedBox(height: 14),
 
@@ -164,40 +253,60 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 keyboardType: TextInputType.number,
                 decoration: const InputDecoration(
                   labelText: 'Annual Income',
+                  hintText: 'e.g. 450000',
                   prefixIcon: Icon(Icons.account_balance_wallet_outlined),
                 ),
+                validator: (v) {
+                  final value = v?.trim() ?? '';
+                  if (value.isEmpty) return 'Annual income is required';
+                  final income = double.tryParse(value);
+                  if (income == null || income < 0) {
+                    return 'Enter a valid non-negative amount';
+                  }
+                  return null;
+                },
               ),
               const SizedBox(height: 14),
 
-              Row(
-                children: [
-                  Expanded(
-                    child: TextFormField(
-                      controller: _stateController,
-                      decoration: const InputDecoration(
-                        labelText: 'State',
-                        prefixIcon: Icon(Icons.map_outlined),
+              DropdownButtonFormField<String>(
+                initialValue: _selectedState,
+                decoration: const InputDecoration(
+                  labelText: 'State',
+                  prefixIcon: Icon(Icons.map_outlined),
+                ),
+                hint: const Text('Select state'),
+                items: _states
+                    .map(
+                      (s) => DropdownMenuItem(
+                        value: s,
+                        child: Text(s),
                       ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: TextFormField(
-                      controller: _districtController,
-                      decoration: const InputDecoration(
-                        labelText: 'District',
-                        prefixIcon: Icon(Icons.location_city_outlined),
-                      ),
-                    ),
-                  ),
-                ],
+                    )
+                    .toList(),
+                onChanged: (value) => setState(() => _selectedState = value),
+                validator: (v) => v == null ? 'Please select a state' : null,
+              ),
+              const SizedBox(height: 14),
+
+              TextFormField(
+                controller: _districtController,
+                decoration: const InputDecoration(
+                  labelText: 'District',
+                  hintText: 'e.g. Coimbatore',
+                  prefixIcon: Icon(Icons.location_city_outlined),
+                ),
+                validator: (v) {
+                  final value = v?.trim() ?? '';
+                  if (value.isEmpty) return 'District is required';
+                  return null;
+                },
               ),
               const SizedBox(height: 24),
 
               FilledButton.icon(
                 onPressed: _saveProfile,
                 icon: const Icon(Icons.check_rounded),
-                label: const Text('Save Profile'),
+                label: const Text('Save & Continue'),
               ),
             ],
           ),
